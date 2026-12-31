@@ -1,0 +1,6 @@
+{
+  "name": "Chúc Mừng Năm Mới — Mở Lì Xì",
+  "description": "Thiệp chúc mừng năm mới tương tác với bao lì xì đỏ, hiệu ứng hạt cát vàng hội tụ, pháo hoa và hoa mai hoa đào tối ưu cho điện thoại.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
