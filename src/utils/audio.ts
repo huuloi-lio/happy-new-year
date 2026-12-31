@@ -46,6 +46,10 @@ export function playEnvelopeOpenSound(): void {
 
     osc.connect(gain);
     gain.connect(ctx.destination);
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
     osc.start(start);
     osc.stop(start + 0.9);
   });
@@ -70,6 +74,10 @@ export function playRevealChimeSound(): void {
 
     osc.connect(gain);
     gain.connect(ctx.destination);
+    osc.onended = () => {
+      osc.disconnect();
+      gain.disconnect();
+    };
     osc.start(start);
     osc.stop(start + 1.45);
   });
@@ -91,6 +99,10 @@ export function playFireworkSound(): void {
   thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
   osc.connect(thumpGain);
   thumpGain.connect(ctx.destination);
+  osc.onended = () => {
+    osc.disconnect();
+    thumpGain.disconnect();
+  };
   osc.start(now);
   osc.stop(now + 0.26);
 
@@ -119,6 +131,11 @@ export function playFireworkSound(): void {
   noise.connect(filter);
   filter.connect(noiseGain);
   noiseGain.connect(ctx.destination);
+  noise.onended = () => {
+    noise.disconnect();
+    filter.disconnect();
+    noiseGain.disconnect();
+  };
   noise.start(now);
 }
 
@@ -143,6 +160,10 @@ export function playTenRingsSummonSound(): void {
   bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
   bass.connect(bassGain);
   bassGain.connect(ctx.destination);
+  bass.onended = () => {
+    bass.disconnect();
+    bassGain.disconnect();
+  };
   bass.start(now);
   bass.stop(now + 1.95);
 
@@ -159,6 +180,10 @@ export function playTenRingsSummonSound(): void {
     g.gain.exponentialRampToValueAtTime(0.0001, start + 0.95);
     osc.connect(g);
     g.connect(ctx.destination);
+    osc.onended = () => {
+      osc.disconnect();
+      g.disconnect();
+    };
     osc.start(start);
     osc.stop(start + 1.0);
   });

@@ -205,8 +205,8 @@ function buildSlideLayout(
   let heroFontSize = 0;
   let bodyFontSize = 0;
 
-  if (slide.withCrestRing && slide.heroTop) {
-    // Eternal 8A4 crest
+  if (slide.withCrestRing) {
+    // Eternal avatar crest ring: keep center clear and skip text mask sampling
     heroFontSize = Math.min(isPortrait ? width * 0.25 : Math.min(width * 0.13, height * 0.19), 152);
     heroFontSize = Math.max(66, heroFontSize);
   } else if (slide.heroTop) {
@@ -327,24 +327,26 @@ function buildSlideLayout(
     boxWidth = maxLineWidth;
   }
 
-  // Sample mask pixels for golden sand particles
-  const imgData = ctx.getImageData(0, 0, off.width, off.height).data;
+  // Skip expensive offscreen pixel readback when rendering the pure orbital crest ring
   const candidates: Array<{ x: number; y: number }> = [];
-  const step = Math.max(2, Math.floor(sampleScale * (width < 520 ? 2.25 : 2.75)));
-  for (let py = 0; py < off.height; py += step) {
-    for (let px = 0; px < off.width; px += step) {
-      if (imgData[(py * off.width + px) * 4 + 3] > 105) {
-        candidates.push({ x: px / sampleScale, y: py / sampleScale });
+  if (!slide.withCrestRing) {
+    const imgData = ctx.getImageData(0, 0, off.width, off.height).data;
+    const step = Math.max(2, Math.floor(sampleScale * (width < 520 ? 2.25 : 2.75)));
+    for (let py = 0; py < off.height; py += step) {
+      for (let px = 0; px < off.width; px += step) {
+        if (imgData[(py * off.width + px) * 4 + 3] > 105) {
+          candidates.push({ x: px / sampleScale, y: py / sampleScale });
+        }
       }
     }
-  }
 
-  // Shuffle organic distribution
-  for (let i = candidates.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    const tmp = candidates[i];
-    candidates[i] = candidates[j];
-    candidates[j] = tmp;
+    // Shuffle organic distribution
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = candidates[i];
+      candidates[i] = candidates[j];
+      candidates[j] = tmp;
+    }
   }
 
   const ringRadius = Math.min(isPortrait ? width * 0.37 : Math.min(width * 0.21, height * 0.28), 202);
@@ -608,16 +610,17 @@ export const NewYearCanvas = forwardRef<NewYearCanvasHandle, NewYearCanvasProps>
           // Reuse existing particle positions for seamless morphing between wishes!
           const existing = sim.sand[i % prevLen];
           const swirlAngle = Math.atan2(existing.y - sim.height * 0.48, existing.x - sim.width / 2);
+          const kickAngle = swirlAngle + (existing.swirlDir * Math.PI) / 2.6;
           const kick = 55 + Math.random() * 115;
           nextSand.push({
             ...existing,
-            vx: Math.cos(swirlAngle + (existing.swirlDir * Math.PI) / 2.6) * kick,
-            vy: Math.sin(swirlAngle) * kick - 48 - Math.random() * 55,
+            vx: Math.cos(kickAngle) * kick,
+            vy: Math.sin(kickAngle) * kick - 48 - Math.random() * 55,
             tx: pt.x,
             ty: pt.y,
             delay: 0.08 + normX * 0.32 + Math.random() * 0.42,
             progress: 0,
-            driftAmp: pt.isRing ? 1.2 : 0.48 + Math.random() * 0.95,
+            driftAmp: pt.isRing ? 0.9 : 0.36 + Math.random() * 0.72,
             isRing: Boolean(pt.isRing),
             ringAngle: pt.ringAngle ?? 0,
             ringRadius: pt.ringRadius ?? 120,
@@ -628,6 +631,34 @@ export const NewYearCanvas = forwardRef<NewYearCanvasHandle, NewYearCanvasProps>
 
       sim.sand = nextSand;
       onSlideChangeRef.current?.(slideIdx);
+    };
+
+    /** Non-destructively updates layout target coordinates on resize or font load without resetting active stage timers */
+    const refreshLayoutTargets = () => {
+      const sim = simRef.current;
+      if (!sim.active || reducedRef.current || sim.sand.length === 0) return;
+      const slide = CLASS_8A4_SLIDES[sim.slideIndex];
+      if (!slide || sim.width === 0 || sim.height === 0) return;
+
+      const count = getParticleCount(sim.width, liteRef.current);
+      const refreshed = buildSlideLayout(slide, sim.width, sim.height, count, sim.dpr);
+      sim.currentLayout = refreshed;
+      sim.layoutWidth = sim.width;
+      sim.layoutHeight = sim.height;
+
+      const len = Math.min(sim.sand.length, refreshed.points.length);
+      for (let i = 0; i < len; i++) {
+        const pt = refreshed.points[i];
+        sim.sand[i].tx = pt.x;
+        sim.sand[i].ty = pt.y;
+        sim.sand[i].isRing = Boolean(pt.isRing);
+        if (pt.isRing && typeof pt.ringRadius === 'number') {
+          sim.sand[i].ringRadius = pt.ringRadius;
+        }
+        if (pt.isRing && typeof pt.ringAngle === 'number') {
+          sim.sand[i].ringAngle = pt.ringAngle;
+        }
+      }
     };
 
     useImperativeHandle(ref, () => ({
@@ -721,36 +752,28 @@ export const NewYearCanvas = forwardRef<NewYearCanvasHandle, NewYearCanvasProps>
           !reducedRef.current &&
           (Math.abs(w - sim.layoutWidth) > 24 || Math.abs(h - sim.layoutHeight) > 24)
         ) {
-          assignSlideTargets(sim.slideIndex, false);
+          refreshLayoutTargets();
         }
       };
 
       resize();
       window.addEventListener('resize', resize);
 
-      // Re-sample active slide once Google Fonts finish loading so Vietnamese diacritics are exact
+      // Re-sample active text slide once Google Fonts finish loading so Vietnamese diacritics are exact
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
-          if (sim.active && !reducedRef.current && sim.sand.length > 0) {
-            const slide = CLASS_8A4_SLIDES[sim.slideIndex];
-            if (slide) {
-              const count = getParticleCount(sim.width, liteRef.current);
-              const refreshed = buildSlideLayout(slide, sim.width, sim.height, count, sim.dpr);
-              sim.currentLayout = refreshed;
-              for (let i = 0; i < Math.min(sim.sand.length, refreshed.points.length); i++) {
-                sim.sand[i].tx = refreshed.points[i].x;
-                sim.sand[i].ty = refreshed.points[i].y;
-              }
-            }
+          const slide = CLASS_8A4_SLIDES[sim.slideIndex];
+          if (sim.active && !reducedRef.current && slide && !slide.withCrestRing) {
+            refreshLayoutTargets();
           }
         });
       }
 
-      const drawBlossomPetal = (p: BlossomPetal) => {
+      const drawBlossomPetal = (p: BlossomPetal, alphaFactor: number) => {
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rotation);
-        ctx.globalAlpha = p.alpha;
+        ctx.globalAlpha = p.alpha * alphaFactor;
 
         if (p.isFullFlower) {
           const r = p.size * 0.6;
@@ -980,12 +1003,12 @@ export const NewYearCanvas = forwardRef<NewYearCanvasHandle, NewYearCanvasProps>
 
           // Crisp luminous golden text core fades IN once particles lock so every Vietnamese word pops cleanly
           const targetCoreOpacity =
-            sim.slideStage === 'holding' ? (slide.withCrestRing ? 0.94 : 0.9) : 0;
+            !slide.withCrestRing && sim.slideStage === 'holding' ? 0.9 : 0;
           const fadeRate = sim.slideStage === 'dispersing' ? 5.2 : 2.5;
           sim.textOverlayOpacity +=
             (targetCoreOpacity - sim.textOverlayOpacity) * Math.min(1, dt * fadeRate);
 
-          if (sim.textOverlayOpacity > 0.01) {
+          if (!slide.withCrestRing && sim.textOverlayOpacity > 0.01) {
             ctx.save();
             ctx.globalCompositeOperation = 'source-over';
             ctx.globalAlpha = sim.textOverlayOpacity;
@@ -1122,10 +1145,7 @@ export const NewYearCanvas = forwardRef<NewYearCanvasHandle, NewYearCanvasProps>
           const petalAlphaFactor =
             i < 5 ? Math.max(0.5, sim.petalVisibility) : sim.petalVisibility * 0.85;
           if (petalAlphaFactor > 0.03) {
-            const origAlpha = p.alpha;
-            p.alpha = origAlpha * petalAlphaFactor;
-            drawBlossomPetal(p);
-            p.alpha = origAlpha;
+            drawBlossomPetal(p, petalAlphaFactor);
           }
         }
 

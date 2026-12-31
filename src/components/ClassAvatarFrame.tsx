@@ -140,7 +140,7 @@ export const ClassAvatarFrame = memo(function ClassAvatarFrame({
             // Position evenly around orbital circle (radius = 49% of container)
             const leftPct = 50 + Math.cos(angleRad) * 48;
             const topPct = 50 + Math.sin(angleRad) * 48;
-            const delayMs = idx * 88;
+            const delayMs = idx * 65;
             const pulseDelayMs = idx * 190;
 
             return (
@@ -210,9 +210,9 @@ export const ClassAvatarFrame = memo(function ClassAvatarFrame({
           )}
         </div>
 
-        {/* Ornate festive Tết SVG border ring + hoa mai / hoa đào blossoms + bottom knot */}
+        {/* Ornate festive Tết SVG border ring (exact square viewBox so circle aligns perfectly with photo) */}
         <svg
-          viewBox="0 0 280 302"
+          viewBox="0 0 280 280"
           className={`pointer-events-none absolute inset-[-10px] h-[calc(100%+20px)] w-[calc(100%+20px)] overflow-visible ${
             isReducedMotion ? '' : 'animate-tr-border'
           }`}

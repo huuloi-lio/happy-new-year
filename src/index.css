@@ -295,27 +295,27 @@ body,
 }
 
 .animate-tr-shockwave {
-  animation: tr-shockwave 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.98s forwards;
+  animation: tr-shockwave 1.1s cubic-bezier(0.16, 1, 0.3, 1) 1.15s forwards;
 }
 
 .animate-tr-flash {
-  animation: tr-core-flash 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.95s forwards;
+  animation: tr-core-flash 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1.12s forwards;
 }
 
 .animate-tr-iris {
   clip-path: circle(0% at 50% 50%);
   opacity: 0;
-  animation: tr-portal-iris 0.92s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+  animation: tr-portal-iris 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.2s forwards;
 }
 
 .animate-tr-border {
   opacity: 0;
-  animation: tr-border-fade 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.15s forwards;
+  animation: tr-border-fade 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.28s forwards;
 }
 
 .animate-tr-ring-lock {
   opacity: 0;
-  animation: tr-ring-lock 0.82s cubic-bezier(0.2, 0.95, 0.32, 1.08) forwards;
+  animation: tr-ring-lock 0.68s cubic-bezier(0.2, 0.95, 0.32, 1.08) forwards;
 }
 
 .animate-tr-bangle {

@@ -36,8 +36,9 @@ export const FestiveDecor = memo(function FestiveDecor({
           lanternsBright
             ? 'opacity-95 translate-y-0 scale-100'
             : 'opacity-70 -translate-y-2 scale-[0.96]'
-        } ${swayLeft}`}
+        }`}
       >
+        <div className={swayLeft}>
         <svg
           width="54"
           height="128"
@@ -76,6 +77,7 @@ export const FestiveDecor = memo(function FestiveDecor({
           <path d="M25.5 92 L24.5 118" stroke="#f0c05a" strokeWidth="1.1" strokeLinecap="round" opacity="0.85" />
           <path d="M28.5 92 L29.5 118" stroke="#f0c05a" strokeWidth="1.1" strokeLinecap="round" opacity="0.85" />
         </svg>
+        </div>
       </div>
 
       {/* Top-right companion lantern (balanced on mobile since no buttons occupy top-right) */}
@@ -84,8 +86,9 @@ export const FestiveDecor = memo(function FestiveDecor({
           lanternsBright
             ? 'opacity-92 translate-y-0 scale-100'
             : 'opacity-58 -translate-y-2 scale-[0.95]'
-        } ${swayRight}`}
+        }`}
       >
+        <div className={swayRight}>
         <svg
           width="48"
           height="114"
@@ -116,6 +119,7 @@ export const FestiveDecor = memo(function FestiveDecor({
           <path d="M24.2 91 L22.6 111" stroke="#c73124" strokeWidth="1.2" strokeLinecap="round" />
           <path d="M29.8 91 L31.4 111" stroke="#c73124" strokeWidth="1.2" strokeLinecap="round" />
         </svg>
+        </div>
       </div>
 
       {/* Bottom-left delicate Hoa Mai branch silhouette */}

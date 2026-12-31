@@ -45,6 +45,7 @@ export default function App() {
 
   const canvasRef = useRef<NewYearCanvasHandle | null>(null);
   const timersRef = useRef<number[]>([]);
+  const hasStartedRef = useRef(false);
 
   const schedule = useCallback((fn: () => void, ms: number) => {
     const id = window.setTimeout(fn, ms);
@@ -90,6 +91,7 @@ export default function App() {
 
   const handleSlideSettled = useCallback(
     (slideIdx: number) => {
+      if (isReducedMotion) return;
       const w = window.innerWidth;
       const h = window.innerHeight;
 
@@ -132,7 +134,7 @@ export default function App() {
         }, 340);
       }
     },
-    [schedule]
+    [isReducedMotion, schedule]
   );
 
   // Reduced-motion sequential fade-through for all 6 wishes + waving 8A4 crest
@@ -165,7 +167,8 @@ export default function App() {
   }, [schedule]);
 
   const handleOpenEnvelope = useCallback(() => {
-    if (scenePhase !== 'closed') return;
+    if (scenePhase !== 'closed' || hasStartedRef.current) return;
+    hasStartedRef.current = true;
 
     clearScheduledTimers();
     playEnvelopeOpenSound();
